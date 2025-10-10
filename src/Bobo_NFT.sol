@@ -8,26 +8,25 @@ import {Strings} from "../lib/openzeppelin-contracts/contracts/utils/Strings.sol
 contract BOBO_NFT is ERC721 {
 
     error NFTDetailsCannotBeEmpty();
-    error MaxNFTMinted();
+    error MaxNFTMinted(uint256 _count);
 
-    string public immutable NFTName;
-    string public immutable NFTSymbol;
-    string public immutable baseURL;
+    string public NFTName;
+    string public NFTSymbol;
+    string public baseURL;
     uint256 private lastNFTid;
     uint256 public constant MAX_NFT = 100;
 
     constructor (string memory _NFTName, string memory _NFTSymbol, string memory _baseURL) ERC721(_NFTName, _NFTSymbol) {
-        
+        NFTName = _NFTName;
+        NFTSymbol = _NFTSymbol;
+        baseURL = _baseURL;
+
         if ((bytes(_NFTName).length == 0) ||
             (bytes(_NFTSymbol).length == 0) ||
             (bytes(_baseURL).length == 0)) {
             revert NFTDetailsCannotBeEmpty();
         }
 
-        NFTName = _NFTName;
-        NFTSymbol = _NFTSymbol;
-        baseURL = _baseURL;
-        lastNFTid = 0;
     }
 
     // function baseURL
@@ -44,16 +43,18 @@ contract BOBO_NFT is ERC721 {
                     Strings.toString(tokenId), '",',
                 '"description": "BOBO is a collection of 100 NFTs that gives you access to the BOBO Club.",',
                 '"image":"', baseURL, '",', 
-                '"attributes":[{"trait_type":"Cohort","value":"Web3"}]',
+                '"attributes":[{"trait_type":"Learning","value":"Web3"}]',
                 '}'
             )
         );
-        return string(abi.encodePacked("data:application/json;base64,", json));
+        string memory dataURI = string(abi.encodePacked("data:application/json;base64,", json));
+        return dataURI;
 
     }
 
     // mintNFT
-    function mintNFT() public {
+    function mintNFT(address _to) public {
+
         if(lastNFTid >= MAX_NFT) {
             revert MaxNFTMinted(lastNFTid);
         }
@@ -62,8 +63,8 @@ contract BOBO_NFT is ERC721 {
     }
 
     // setURI
-    function setURI(string memory _baseURI) public {
-        baseURL = _baseURL;
+    function _baseURI() internal view override returns (string memory) {
+        return baseURL;
     }
 
     // totalSupply
