@@ -31,6 +31,14 @@ The aim is to:
 
 ---
 
+##  Meta Data
+ "name":
+ "description":
+ "images":
+ attributes":
+ 
+---
+
 ## 📂 Project Structure
 ```bash
 BOBO/
